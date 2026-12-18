@@ -279,6 +279,7 @@ const schema = {
               <h3>Kas vaatame selle töö koos üle?</h3>
               <p>Jätke oma e-post ja lühike kirjeldus. Inimene vaatab teie vastuse üle ja võtab ühendust.</p>
               <form data-auto-lead-form novalidate>
+                <input type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px" aria-hidden="true" data-lead-website />
                 <label>
                   <span>Milline korduv töö see on? (valikuline)</span>
                   <input type="text" maxlength="64" placeholder="nt pakkumiste saatmine, Exceli aruanne" data-lead-field />
@@ -515,6 +516,9 @@ const schema = {
         trackAutomation("lead_form_start", { tool_name: "automation_suitability_check" });
       });
 
+      // Page load time, sent to the server as a timing trap (see api/subscribe.js).
+      const formLoadedAt = Date.now();
+
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
         const emailInput = automationLeadForm.querySelector("[data-lead-email]");
@@ -522,6 +526,7 @@ const schema = {
         const consentInput = automationLeadForm.querySelector("[data-lead-consent]");
         const offersInput = automationLeadForm.querySelector("[data-lead-offers]");
         const submitButton = automationLeadForm.querySelector("[data-auto-lead-submit]");
+        const honeypot = String(automationLeadForm.querySelector("[data-lead-website]")?.value || "");
         const email = String(emailInput?.value || "").trim();
         const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
@@ -535,6 +540,14 @@ const schema = {
         if (!consentInput?.checked) {
           if (automationLeadStatus) automationLeadStatus.textContent = "Palun anna nõusolek, et saaksime ühendust võtta.";
           consentInput?.focus();
+          return;
+        }
+
+        // Server drops anything sent < 3 s or > 24 h after load. No client-side wait on purpose:
+        // the form only appears after the quiz, and waiting here would let a scripted browser
+        // pass the timing trap. A page left open for days asks for a reload.
+        if (Date.now() - formLoadedAt > 20 * 60 * 60 * 1000) {
+          if (automationLeadStatus) automationLeadStatus.textContent = "Leht on kaua lahti olnud. Palun laadige leht uuesti ja saatke päring uuesti.";
           return;
         }
 
@@ -556,7 +569,9 @@ const schema = {
                 (lastQuizOutcome?.outcomes || []).length && `Kontrolli tulemus: ${(lastQuizOutcome?.outcomes || []).join(", ")}`,
               ].filter(Boolean).join(" · ").slice(0, 600),
               consentOffers: Boolean(offersInput?.checked),
-              source_site: "funnel_automatiseerimine"
+              source_site: "funnel_automatiseerimine",
+              website: honeypot,
+              form_ts: formLoadedAt
             })
           });
           const payload = await response.json().catch(() => null);
