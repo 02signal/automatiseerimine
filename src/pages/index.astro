@@ -1,5 +1,6 @@
 ---
 import Analytics from "../components/Analytics.astro";
+import { organizationId, organizationNode, siteContactChannel } from "../data/organization";
 import "../styles/global.css";
 
 const quickCheckUrl =
@@ -9,24 +10,26 @@ const emailHref =
 const schema = {
   "@context": "https://schema.org",
   "@graph": [
+    organizationNode,
     {
-      "@type": "Organization",
-      "@id": "https://automatiseerimine.ee/#organization",
+      "@type": "WebSite",
+      "@id": "https://automatiseerimine.ee/#website",
       name: "Automatiseerimine.ee",
-      legalName: "Ettevõtluskeskus OÜ",
       url: "https://automatiseerimine.ee/",
-      email: "info@02signal.ai",
-      telephone: "+37258180435"
+      inLanguage: "et",
+      publisher: { "@id": organizationId }
     },
     {
       "@type": "Service",
+      availableChannel: siteContactChannel,
       "@id": "https://automatiseerimine.ee/#service",
       name: "Korduvate tööde automatiseerimise nõu väikeettevõttele",
       serviceType: "Äri automatiseerimine, töövoogude lihtsustamine, AI abiline",
-      provider: { "@id": "https://automatiseerimine.ee/#organization" },
-      areaServed: "EE",
+      description: "Korduva töö automatiseerimine, tehisaru sidumine tööprotsessiga ja kahe süsteemi liidestus väikeettevõttes.",
+      provider: { "@id": organizationId },
+      areaServed: { "@type": "Country", name: "Eesti" },
       audience: {
-        "@type": "Audience",
+        "@type": "BusinessAudience",
         audienceType: "Eesti mikro- ja väikeettevõtte omanikud"
       },
       offers: {
@@ -51,7 +54,8 @@ const schema = {
             priceSpecification: {
               "@type": "PriceSpecification",
               minPrice: "490",
-              priceCurrency: "EUR"
+              priceCurrency: "EUR",
+              valueAddedTaxIncluded: false
             }
           },
           {
@@ -60,7 +64,8 @@ const schema = {
             priceSpecification: {
               "@type": "PriceSpecification",
               minPrice: "1900",
-              priceCurrency: "EUR"
+              priceCurrency: "EUR",
+              valueAddedTaxIncluded: false
             }
           }
         ]
@@ -97,10 +102,10 @@ const schema = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Automatiseerimine.ee | Vähem käsitööd väikeettevõttes</title>
+    <title>Töö automatiseerimine tehisaruga | Automatiseerimine.ee</title>
     <meta
       name="description"
-      content="Lihtsas keeles abi Eesti väikeettevõtte omanikule: leiame ühe korduva töö, mida saab automatiseerida või AI abil lihtsamaks teha."
+      content="Korduv käsitöö väikeettevõttes: 10-minutiline tasuta kiirkontroll, nõustamine 490 € + KM ja automatiseerimise algus alates 1 900 € + KM."
     />
     <link rel="canonical" href="https://automatiseerimine.ee/" />
     <meta property="og:title" content="Automatiseerimine.ee | Vähem käsitööd väikeettevõttes" />
@@ -354,6 +359,39 @@ const schema = {
         </div>
       </section>
 
+      <section id="liidestus" class="white">
+        <div class="section-inner narrow">
+          <h2>Kui töö on kahe süsteemi ühendamine</h2>
+          <p>
+            Automatiseerimine teeb ühe korduva sammu iseseisvalt. Liidestus ehk integreerimine ühendab kaks süsteemi nii, et andmed liiguvad nende vahel ise.
+            Kui käsitsi töö on andmete tõstmine ühest tarkvarast teise, võib sobida EIS-i
+            <a href="https://digiteekaart.ee/rte-tarkvara-liidestus/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=liidestus&amp;utm_content=lause">tarkvara liidestamise toetus 2 000–5 000 €</a>.
+            Toetuse üle otsustab EIS.
+          </p>
+        </div>
+      </section>
+
+      <section id="tehisaru" class="green">
+        <div class="section-inner narrow">
+          <h2>Tehisaru ja automatiseerimine tööprotsessis</h2>
+          <p>
+            Tehisaru sobib tööprotsessi sinna, kus sisend on sarnane ja inimene vaatab tulemuse üle: vastuse mustand,
+            andmete ülekanne tabelist teise süsteemi või teavitus. Enne kasutuselevõttu lepitakse kokku, milliseid andmeid tehisaru kasutab ja kes tulemuse kinnitab.
+          </p>
+        </div>
+      </section>
+
+      <section id="oppimine" class="white">
+        <div class="section-inner narrow">
+          <h2>Kui tahate ise õppida</h2>
+          <p>
+            Ettevõtluskeskuses on <a href="https://www.ettevotluskeskus.ee/koolitused/02s/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause">02Signal praktikum</a>,
+            kus liigutakse käsitsi korduvatelt töödelt töövoogudeni. Iseseisvaks õppimiseks on
+            <a href="https://www.ettevotluskeskus.ee/koolitused/kliendihalduse-automatiseerimine-e-ope/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause">kliendihalduse automatiseerimine e-õppena</a>.
+          </p>
+        </div>
+      </section>
+
       <section id="kontakt" class="green">
         <div class="section-inner contact">
           <div>
@@ -382,7 +420,7 @@ const schema = {
       <div class="footer-inner">
         <strong>Automatiseerimine.ee</strong>
         <span>
-          <a href="https://www.ettevotluskeskus.ee/">Ettevõtluskeskus OÜ</a> · kanal 02Signal praktilisse töövoogu ·
+          Sait kuulub <a href="https://www.ettevotluskeskus.ee/">Ettevõtluskeskus OÜ-le</a> · kanal 02Signal praktilisse töövoogu ·
           <a href="/korduv-too/">Korduv töö</a> ·
           <a href="/excelist-automaatseks/">Excelist automaatseks</a> ·
           <a href="/faq/">FAQ</a> ·
