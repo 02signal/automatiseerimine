@@ -1,5 +1,27 @@
 # Automatiseerimine.ee
 
+> Automatiseerimine.ee aitab väikeettevõtte omanikul leida ühe korduva töö, mida saab lihtsustada automatiseerimise või tehisaruga. Esmane 10-minutiline kiirkontroll on tasuta; nõustamine 490 € + KM; automatiseerimise algus alates 1 900 € + KM (seisuga 18.12.2026). Omanik on Ettevõtluskeskus OÜ.
+
+## Lehed
+
+- [Avaleht](https://automatiseerimine.ee/): sobivuse kontroll viie küsimusega, hinnad ja kontakt.
+- [Korduv töö](https://automatiseerimine.ee/korduv-too/): milline korduv töö sobib esimeseks automatiseerimiseks.
+- [Excelist automaatseks](https://automatiseerimine.ee/excelist-automaatseks/): millal käsitsi kopeerimine ära lõpetada.
+- [KKK](https://automatiseerimine.ee/faq/): lühivastused automatiseerimise kohta.
+- [Privaatsus](https://automatiseerimine.ee/privaatsus/)
+
+## Omanik ja kontakt
+
+- Omanik: Ettevõtluskeskus OÜ (registrikood 14127891)
+- Kontakt: info@02signal.ai, +372 5818 0435
+
+## Seotud saidid
+
+- [Tarkvara liidestamise toetus](https://digiteekaart.ee/rte-tarkvara-liidestus/): kui töö on kahe süsteemi ühendamine; EIS toetus 2 000–5 000 €, seis 18.12.2026, otsustab EIS.
+- [02Signal praktikum](https://www.ettevotluskeskus.ee/koolitused/02s/): Ettevõtluskeskuse koolitus neile, kes tahavad ise õppida.
+
+## English summary
+
 Automatiseerimine.ee is an Estonian-language site by Ettevõtluskeskus OÜ for micro and small business owners who want to reduce repetitive manual work.
 
 Primary audience: older or non-technical Estonian business owners.
