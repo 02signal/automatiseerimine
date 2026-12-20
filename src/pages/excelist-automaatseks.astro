@@ -3,8 +3,8 @@ import Analytics from "../components/Analytics.astro";
 import { organizationId, organizationNode } from "../data/organization";
 import "../styles/global.css";
 
-const quickCheckUrl =
-  "https://02signal.ai/et/kiirkontroll/?utm_source=automatiseerimine.ee&utm_medium=seo&utm_campaign=excelist-automaatseks";
+const quickCheckUrl = (content: string) =>
+  `https://02signal.ai/et/kiirkontroll/?utm_source=automatiseerimine.ee&utm_medium=ristviide&utm_campaign=excelist-automaatseks&utm_content=${content}`;
 const article = {
   "@type": "Article",
   headline: "Excelist automaatseks: millal käsitsi kopeerimine ära lõpetada?",
@@ -94,14 +94,14 @@ const schema = {
               <h2>Mis edasi?</h2>
               <p>
                 Kui Exceli andmed tuleb käsitsi tõsta raamatupidamisprogrammi või muusse tarkvarasse, võib sobida EIS-i
-                <a href="https://digiteekaart.ee/rte-tarkvara-liidestus/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=liidestus&amp;utm_content=lause">tarkvara liidestamise toetus</a>;
+                <a href="https://digiteekaart.ee/rte-tarkvara-liidestus/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=liidestus&amp;utm_content=lause" rel="noopener" data-track-event="partner_site_click" data-track-label="excelist_automaatseks_digiteekaart">tarkvara liidestamise toetus</a>;
                 toetuse üle otsustab EIS. Kui soovite kliendihaldust tehisaruga ise automatiseerida, on olemas
-                <a href="https://www.ettevotluskeskus.ee/koolitused/kliendihalduse-automatiseerimine-e-ope/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause">kliendihalduse automatiseerimine e-õppena</a>.
+                <a href="https://www.ettevotluskeskus.ee/koolitused/kliendihalduse-automatiseerimine-e-ope/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause" rel="noopener" data-track-event="partner_site_click" data-track-label="excelist_automaatseks_ettevotluskeskus">kliendihalduse automatiseerimine e-õppena</a>.
               </p>
             </div>
 
             <div class="inline-actions">
-              <a class="btn btn-primary" href={quickCheckUrl} data-track-event="quick_check_click" data-track-label="excel_quick_check">Kontrollin oma Exceli töö ära</a>
+              <a class="btn btn-primary" href={quickCheckUrl("excel_quick_check")} rel="noopener" data-track-event="quick_check_click" data-track-label="excel_quick_check">Kontrollin oma Exceli töö ära <small>(02signal.ai)</small></a>
               <a class="btn btn-light" href="tel:+37258180435" data-track-event="phone_click" data-track-label="excel_phone">Helista +372 5818 0435</a>
             </div>
           </div>

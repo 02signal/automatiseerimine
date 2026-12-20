@@ -2,8 +2,8 @@
 import Analytics from "../components/Analytics.astro";
 import "../styles/global.css";
 
-const quickCheckUrl =
-  "https://02signal.ai/et/kiirkontroll/?utm_source=automatiseerimine.ee&utm_medium=seo&utm_campaign=faq";
+const quickCheckUrl = (content: string) =>
+  `https://02signal.ai/et/kiirkontroll/?utm_source=automatiseerimine.ee&utm_medium=ristviide&utm_campaign=faq&utm_content=${content}`;
 const faq = [
   {
     q: "Kas automatiseerimine tähendab kohe suurt IT-projekti?",
@@ -88,7 +88,7 @@ const schema = {
               </div>
             ))}
             <div class="inline-actions">
-              <a class="btn btn-primary" href={quickCheckUrl} data-track-event="quick_check_click" data-track-label="faq_quick_check">Tee 10 min kontroll</a>
+              <a class="btn btn-primary" href={quickCheckUrl("faq_quick_check")} rel="noopener" data-track-event="quick_check_click" data-track-label="faq_quick_check">Tee 10 min kontroll <small>(02signal.ai)</small></a>
               <a class="btn btn-light" href="tel:+37258180435" data-track-event="phone_click" data-track-label="faq_phone">Helista +372 5818 0435</a>
             </div>
           </div>
