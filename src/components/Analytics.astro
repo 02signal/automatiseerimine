@@ -1,13 +1,6 @@
 ---
-// umamiOnly: load only the cookieless Umami script and never GA4 (used on
-// the privacy page, which must not set or read any third-party identifiers).
-const { umamiOnly = false } = Astro.props as { umamiOnly?: boolean };
-const gaMeasurementId = umamiOnly ? "" : (import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? "");
-// Cookieless self-hosted analytics (Umami CE, stats.amos.02signal.com).
-// Runs ALONGSIDE GA4 on purpose: GA4 keeps the history and Google hides
-// small numbers, Umami is exact and — being ONE instance for every brand —
-// is the only place a cross-brand journey is a single row. Both are fed
-// from the same track() call below, so the vocabulary can never drift.
+// Cookieless self-hosted analytics (Umami). The only analytics on this site:
+// no cookies, no personal identifiers, no third-party trackers.
 const umamiWebsiteId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID ?? "";
 const umamiHost = import.meta.env.PUBLIC_UMAMI_HOST ?? "https://stats.amos.02signal.com";
 // Stamped onto EVERY event as `brand`. Analysing five sites in one Umami
@@ -17,19 +10,6 @@ const brand = "automatiseerimine";
 
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Automatiseerimine.ee LLM summary" />
 <link rel="alternate" type="application/json" href="/site-profile.json" title="Automatiseerimine.ee machine-readable profile" />
-
-{gaMeasurementId ? (
-  <>
-    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}></script>
-    <script is:inline define:vars={{ gaMeasurementId }}>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-      window.gtag = gtag;
-      gtag("js", new Date());
-      gtag("config", gaMeasurementId);
-    </script>
-  </>
-) : null}
 
 {umamiWebsiteId ? (
   <script
@@ -146,10 +126,7 @@ const brand = "automatiseerimine";
         // Cross-brand handoffs use `target_brand` in params instead.
         brand
       };
-      if (typeof window.gtag === "function") {
-        window.gtag("event", eventName, detail);
-      }
-      // Same name, same properties, second sink. If Umami is not configured
+      // If Umami is not configured
       // for this site the call is simply absent - never a thrown error on a
       // visitor's page.
       if (window.umami && typeof window.umami.track === "function") {
