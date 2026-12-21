@@ -1,5 +1,6 @@
 ---
 import Analytics from "../components/Analytics.astro";
+import Turnstile from "../components/Turnstile.astro";
 import { organizationId, organizationNode, siteContactChannel } from "../data/organization";
 import "../styles/global.css";
 
@@ -285,6 +286,7 @@ const schema = {
               <p>Jätke oma e-post ja lühike kirjeldus. Inimene vaatab teie vastuse üle ja võtab ühendust.</p>
               <form data-auto-lead-form novalidate>
                 <input type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px" aria-hidden="true" data-lead-website />
+                <Turnstile />
                 <label>
                   <span>Milline korduv töö see on? (valikuline)</span>
                   <input type="text" maxlength="64" placeholder="nt pakkumiste saatmine, Exceli aruanne" data-lead-field />
@@ -609,10 +611,12 @@ const schema = {
               consentOffers: Boolean(offersInput?.checked),
               source_site: "funnel_automatiseerimine",
               website: honeypot,
-              form_ts: formLoadedAt
+              form_ts: formLoadedAt,
+              cf_turnstile_response: String(automationLeadForm.querySelector('[name="cf-turnstile-response"]')?.value || "")
             })
           });
           const payload = await response.json().catch(() => null);
+          window.turnstile?.reset(); // token is single-use; fetch a fresh one for any retry
           if (response.ok && payload?.ok) {
             succeeded = true;
             trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
