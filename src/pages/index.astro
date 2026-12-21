@@ -3,8 +3,8 @@ import Analytics from "../components/Analytics.astro";
 import { organizationId, organizationNode, siteContactChannel } from "../data/organization";
 import "../styles/global.css";
 
-const quickCheckUrl =
-  "https://02signal.ai/et/kiirkontroll/?utm_source=automatiseerimine.ee&utm_medium=microsite&utm_campaign=automatiseerimine";
+const quickCheckUrl = (content: string) =>
+  `https://02signal.ai/et/kiirkontroll/?utm_source=automatiseerimine.ee&utm_medium=ristviide&utm_campaign=automatiseerimine&utm_content=${content}`;
 const emailHref =
   "mailto:info@02signal.ai?subject=Automatiseerimine.ee%20-%20t%C3%BC%C3%BCtu%20t%C3%B6%C3%B6";
 const schema = {
@@ -147,7 +147,7 @@ const schema = {
             Näidake meile ühte tüütut tööd ja ütleme maakeeli, kas seda saab lihtsamaks teha.
           </p>
           <div class="actions">
-            <a class="btn btn-primary" href={quickCheckUrl} data-track-event="quick_check_click" data-track-label="hero_quick_check">Tee 10 min kontroll</a>
+            <a class="btn btn-primary" href={quickCheckUrl("hero_quick_check")} rel="noopener" data-track-event="quick_check_click" data-track-label="hero_quick_check">Tee 10 min kontroll <small>(02signal.ai)</small></a>
             <a class="btn btn-secondary" href="tel:+37258180435" data-track-event="phone_click" data-track-label="hero_phone">Helista +372 5818 0435</a>
           </div>
           <div class="proof">
@@ -307,8 +307,8 @@ const schema = {
             </div>
 
             <div class="inline-actions">
-              <a class="btn btn-light" href={quickCheckUrl} data-track-event="quick_check_click" data-track-label="automation_tool_quick_check">Tee 10 min kontroll</a>
-              <a class="btn btn-light" href="https://digiteekaart.ee/" data-track-event="partner_site_click" data-track-label="automation_tool_support">Kontrolli toetuse võimalust</a>
+              <a class="btn btn-light" href={quickCheckUrl("automation_tool_quick_check")} rel="noopener" data-track-event="quick_check_click" data-track-label="automation_tool_quick_check">Tee 10 min kontroll <small>(02signal.ai)</small></a>
+              <a class="btn btn-light" href="https://digiteekaart.ee/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=avaleht&amp;utm_content=nupp" rel="noopener" data-track-event="partner_site_click" data-track-label="automation_tool_support">Kontrolli toetuse võimalust</a>
               <a class="btn btn-secondary dark" href="tel:+37258180435" data-track-event="phone_click" data-track-label="automation_tool_phone">Helista</a>
             </div>
           </div>
@@ -365,7 +365,7 @@ const schema = {
           <p>
             Automatiseerimine teeb ühe korduva sammu iseseisvalt. Liidestus ehk integreerimine ühendab kaks süsteemi nii, et andmed liiguvad nende vahel ise.
             Kui käsitsi töö on andmete tõstmine ühest tarkvarast teise, võib sobida EIS-i
-            <a href="https://digiteekaart.ee/rte-tarkvara-liidestus/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=liidestus&amp;utm_content=lause">tarkvara liidestamise toetus 2 000–5 000 €</a>.
+            <a href="https://digiteekaart.ee/rte-tarkvara-liidestus/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=liidestus&amp;utm_content=lause" rel="noopener" data-track-event="partner_site_click" data-track-label="avaleht_digiteekaart">tarkvara liidestamise toetus 2 000–5 000 €</a>.
             Toetuse üle otsustab EIS.
           </p>
         </div>
@@ -385,9 +385,9 @@ const schema = {
         <div class="section-inner narrow">
           <h2>Kui tahate ise õppida</h2>
           <p>
-            Ettevõtluskeskuses on <a href="https://www.ettevotluskeskus.ee/koolitused/02s/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause">02Signal praktikum</a>,
+            Ettevõtluskeskuses on <a href="https://www.ettevotluskeskus.ee/koolitused/02s/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause" rel="noopener" data-track-event="partner_site_click" data-track-label="avaleht_ettevotluskeskus">02Signal praktikum</a>,
             kus liigutakse käsitsi korduvatelt töödelt töövoogudeni. Iseseisvaks õppimiseks on
-            <a href="https://www.ettevotluskeskus.ee/koolitused/kliendihalduse-automatiseerimine-e-ope/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause">kliendihalduse automatiseerimine e-õppena</a>.
+            <a href="https://www.ettevotluskeskus.ee/koolitused/kliendihalduse-automatiseerimine-e-ope/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=tehisaru-koolitus&amp;utm_content=lause" rel="noopener" data-track-event="partner_site_click" data-track-label="avaleht_ettevotluskeskus_2">kliendihalduse automatiseerimine e-õppena</a>.
           </p>
         </div>
       </section>
@@ -402,7 +402,7 @@ const schema = {
               pakume väikese ja kontrollitava esimese sammu.
             </p>
             <div class="inline-actions">
-              <a class="btn btn-primary" href={quickCheckUrl} data-track-event="quick_check_click" data-track-label="contact_quick_check">Tee kiire kontroll</a>
+              <a class="btn btn-primary" href={quickCheckUrl("contact_quick_check")} rel="noopener" data-track-event="quick_check_click" data-track-label="contact_quick_check">Tee kiire kontroll <small>(02signal.ai)</small></a>
               <a class="btn btn-secondary" href="tel:+37258180435" data-track-event="phone_click" data-track-label="contact_phone">Helista +372 5818 0435</a>
             </div>
           </div>
@@ -420,7 +420,7 @@ const schema = {
       <div class="footer-inner">
         <strong>Automatiseerimine.ee</strong>
         <span>
-          Sait kuulub <a href="https://www.ettevotluskeskus.ee/">Ettevõtluskeskus OÜ-le</a> · kanal 02Signal praktilisse töövoogu ·
+          Sait kuulub <a href="https://www.ettevotluskeskus.ee/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=jalus&amp;utm_content=jalus" rel="noopener" data-track-event="partner_site_click" data-track-label="footer_ettevotluskeskus">Ettevõtluskeskus OÜ-le</a> · kanal 02Signal praktilisse töövoogu ·
           <a href="/korduv-too/">Korduv töö</a> ·
           <a href="/excelist-automaatseks/">Excelist automaatseks</a> ·
           <a href="/faq/">FAQ</a> ·

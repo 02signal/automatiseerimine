@@ -1,4 +1,5 @@
 ---
+import Analytics from "../components/Analytics.astro";
 import "../styles/global.css";
 ---
 
@@ -11,6 +12,7 @@ import "../styles/global.css";
     <meta name="description" content="Kuidas Ettevõtluskeskus OÜ kasutab Automatiseerimine.ee päringute ja kontaktide andmeid." />
     <link rel="canonical" href="https://automatiseerimine.ee/privaatsus/" />
     <meta name="robots" content="index,follow" />
+    <Analytics umamiOnly />
   </head>
   <body>
     <header class="topbar">
@@ -67,7 +69,7 @@ import "../styles/global.css";
     <footer class="footer">
       <div class="footer-inner">
         <strong>Automatiseerimine.ee</strong>
-        <span>Sait kuulub <a href="https://www.ettevotluskeskus.ee/">Ettevõtluskeskus OÜ-le</a> · <a href="mailto:info@02signal.ai">info@02signal.ai</a> · <a href="tel:+37258180435">+372 5818 0435</a></span>
+        <span>Sait kuulub <a href="https://www.ettevotluskeskus.ee/?utm_source=automatiseerimine.ee&amp;utm_medium=ristviide&amp;utm_campaign=jalus&amp;utm_content=jalus" rel="noopener" data-track-event="partner_site_click" data-track-label="footer_ettevotluskeskus">Ettevõtluskeskus OÜ-le</a> · <a href="mailto:info@02signal.ai">info@02signal.ai</a> · <a href="tel:+37258180435">+372 5818 0435</a></span>
       </div>
     </footer>
   </body>
