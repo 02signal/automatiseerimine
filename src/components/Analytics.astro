@@ -1,5 +1,8 @@
 ---
-const gaMeasurementId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? "";
+// umamiOnly: load only the cookieless Umami script and never GA4 (used on
+// the privacy page, which must not set or read any third-party identifiers).
+const { umamiOnly = false } = Astro.props as { umamiOnly?: boolean };
+const gaMeasurementId = umamiOnly ? "" : (import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? "");
 // Cookieless self-hosted analytics (Umami CE, stats.amos.02signal.com).
 // Runs ALONGSIDE GA4 on purpose: GA4 keeps the history and Google hides
 // small numbers, Umami is exact and — being ONE instance for every brand —
