@@ -557,7 +557,7 @@ const schema = {
       });
 
       // Page load time, sent to the server as a timing trap (see api/subscribe.js).
-      const formLoadedAt = Date.now();
+      let formLoadedAt = Date.now();
 
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -587,7 +587,9 @@ const schema = {
         // the form only appears after the quiz, and waiting here would let a scripted browser
         // pass the timing trap. A page left open for days asks for a reload.
         if (Date.now() - formLoadedAt > 20 * 60 * 60 * 1000) {
-          if (automationLeadStatus) automationLeadStatus.textContent = "Leht on kaua lahti olnud. Palun laadige leht uuesti ja saatke päring uuesti.";
+          if (automationLeadStatus) automationLeadStatus.textContent = "Vorm oli liiga kaua lahti. Vajutage uuesti „Saada“, teie andmed on alles.";
+          // Typed data stays. 4 s back, so an immediate second press is not taken for a robot (< 3 s).
+          formLoadedAt = Date.now() - 4000;
           return;
         }
 
@@ -617,7 +619,12 @@ const schema = {
           });
           const payload = await response.json().catch(() => null);
           window.turnstile?.reset(); // token is single-use; fetch a fresh one for any retry
-          if (response.ok && payload?.ok) {
+          if (response.status === 400 && payload?.code === "form_stale") {
+            // Form was open over 24 h: show the server text, keep the typed data, fresh timestamp.
+            if (automationLeadStatus) automationLeadStatus.textContent = payload.message || "Vorm oli liiga kaua lahti. Vajutage uuesti „Saada“, teie andmed on alles.";
+            // Typed data stays. 4 s back, so an immediate second press is not taken for a robot (< 3 s).
+            formLoadedAt = Date.now() - 4000;
+          } else if (response.ok && payload?.ok) {
             succeeded = true;
             trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
             automationLeadForm.reset();
