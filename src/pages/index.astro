@@ -556,8 +556,9 @@ const schema = {
         trackAutomation("lead_form_start", { tool_name: "automation_suitability_check" });
       });
 
-      // Page load time, sent to the server as a timing trap (see api/subscribe.js).
+      // Timing starts on load and restarts only after expiry (see api/subscribe.js).
       let formLoadedAt = Date.now();
+      const waitMessage = "Päring on veel saatmata. Andmed on alles. Oodake kolm sekundit ja vajutage uuesti „Palun võtke ühendust“.";
 
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -566,6 +567,7 @@ const schema = {
         const consentInput = automationLeadForm.querySelector("[data-lead-consent]");
         const offersInput = automationLeadForm.querySelector("[data-lead-offers]");
         const submitButton = automationLeadForm.querySelector("[data-auto-lead-submit]");
+        if (submitButton?.disabled) return;
         const honeypot = String(automationLeadForm.querySelector("[data-lead-website]")?.value || "");
         const email = String(emailInput?.value || "").trim();
         const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -583,13 +585,15 @@ const schema = {
           return;
         }
 
-        // Server drops anything sent < 3 s or > 24 h after load. No client-side wait on purpose:
-        // the form only appears after the quiz, and waiting here would let a scripted browser
-        // pass the timing trap. A page left open for days asks for a reload.
-        if (Date.now() - formLoadedAt > 20 * 60 * 60 * 1000) {
-          if (automationLeadStatus) automationLeadStatus.textContent = "Vorm oli liiga kaua lahti. Vajutage uuesti „Saada“, teie andmed on alles.";
-          // Typed data stays. 4 s back, so an immediate second press is not taken for a robot (< 3 s).
-          formLoadedAt = Date.now() - 4000;
+        // Match MIN_FILL_MS in api/subscribe.js. Only a new click may send the inquiry.
+        const age = Date.now() - formLoadedAt;
+        if (age < 0 || age > 20 * 60 * 60 * 1000) {
+          formLoadedAt = Date.now();
+          if (automationLeadStatus) automationLeadStatus.textContent = "Vorm aegus. " + waitMessage;
+          return;
+        }
+        if (age < 3000) {
+          if (automationLeadStatus) automationLeadStatus.textContent = waitMessage;
           return;
         }
 
@@ -620,10 +624,8 @@ const schema = {
           const payload = await response.json().catch(() => null);
           window.turnstile?.reset(); // token is single-use; fetch a fresh one for any retry
           if (response.status === 400 && payload?.code === "form_stale") {
-            // Form was open over 24 h: show the server text, keep the typed data, fresh timestamp.
-            if (automationLeadStatus) automationLeadStatus.textContent = payload.message || "Vorm oli liiga kaua lahti. Vajutage uuesti „Saada“, teie andmed on alles.";
-            // Typed data stays. 4 s back, so an immediate second press is not taken for a robot (< 3 s).
-            formLoadedAt = Date.now() - 4000;
+            formLoadedAt = Date.now();
+            if (automationLeadStatus) automationLeadStatus.textContent = "Vorm aegus. " + waitMessage;
           } else if (response.ok && payload?.ok) {
             succeeded = true;
             trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });

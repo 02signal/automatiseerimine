@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import handler, { spamReason } from '../api/subscribe.js';
@@ -204,3 +206,45 @@ test('turnstile: honeypot is checked first (no siteverify call)', () => withSecr
   assert.equal(calls.length, 0);
   assert.match(logs[0], /reason=honeypot/);
 }));
+
+test('kiire päring jääb vormi, 3 s järel saadab ainult uus vajutus', async () => {
+  const page = readFileSync(new URL('../src/pages/index.astro', import.meta.url), 'utf8');
+  const script = page.split('<script is:inline>')[1].split('</script>')[0];
+  const loadedAt = Date.now() - 10_000;
+  let now = loadedAt, submit, resets = 0;
+  const events = [], posts = [], status = {}, button = { disabled: false };
+  const fields = {
+    '[data-lead-email]': { value: 'test@example.invalid' },
+    '[data-lead-consent]': { checked: true },
+    '[data-auto-lead-submit]': button,
+  };
+  const form = {
+    addEventListener(type, fn) { if (type === 'submit') submit = fn; },
+    querySelector: q => fields[q] ?? null,
+    reset() { resets++; },
+  };
+  runInNewContext(script, {
+    document: { querySelector: q => q === '[data-auto-lead-form]' ? form : q === '[data-auto-lead-status]' ? status : null },
+    Date: { now: () => now },
+    window: { automatiseerimineTrack: e => events.push(e) },
+    fetch: async (url, opts) => {
+      const body = JSON.parse(opts.body);
+      posts.push({ url, body });
+      const res = await run(body);
+      return { ok: res.code === 200, status: res.code, json: async () => res.body };
+    },
+  });
+  for (const ms of [0, 2999]) {
+    now = loadedAt + ms;
+    await submit({ preventDefault() {} });
+    assert.match(status.textContent, /saatmata.*vajutage uuesti/);
+    assert.deepEqual([posts.length, calls.length, resets, button.disabled], [0, 0, 0, false]);
+    assert.deepEqual(events, []);
+  }
+  now = loadedAt + 3000;
+  await submit({ preventDefault() {} });
+  assert.deepEqual([posts.length, calls.length, resets], [1, 1, 1]);
+  assert.equal(posts[0].body.form_ts, loadedAt);
+  assert.equal(posts[0].body.consentOffers, false);
+  assert.deepEqual(events, ['lead_form_submit_attempt', 'lead_form_submit']);
+});
