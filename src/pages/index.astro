@@ -1,4 +1,5 @@
 ---
+import InquiryTiming from "../components/InquiryTiming.astro";
 import Analytics from "../components/Analytics.astro";
 import Turnstile from "../components/Turnstile.astro";
 import { organizationId, organizationNode, siteContactChannel } from "../data/organization";
@@ -431,6 +432,7 @@ const schema = {
       </div>
     </footer>
 
+    <InquiryTiming />
     <script is:inline>
       const automationTool = document.querySelector("[data-automation-tool]");
       const automationResult = document.querySelector("[data-auto-result]");
@@ -548,6 +550,7 @@ const schema = {
         // The moment of highest intent: right after the visitor has just been
         // told whether their repeated work is worth automating.
         automationLead?.removeAttribute("hidden");
+        timing?.sync();
       });
 
       automationLeadForm?.addEventListener("focusin", () => {
@@ -556,10 +559,18 @@ const schema = {
         trackAutomation("lead_form_start", { tool_name: "automation_suitability_check" });
       });
 
-      // Timing starts on load and restarts only after expiry (see api/subscribe.js).
-      let formLoadedAt = Date.now();
       const waitMessage = "Päring on veel saatmata. Andmed on alles. Oodake kolm sekundit ja vajutage uuesti „Palun võtke ühendust“.";
 
+      const timing = automationLeadForm && window.createInquiryTiming({
+        form: automationLeadForm, button: automationLeadForm.querySelector("[data-auto-lead-submit]"),
+        status: automationLeadStatus, waitMessage,
+        answers: () => [
+          automationLeadForm.querySelector("[data-lead-email]")?.value.toLowerCase(),
+          automationLeadForm.querySelector("[data-lead-field]")?.value,
+          ...(lastQuizOutcome?.outcomes || [])
+        ],
+        problem: reason => trackAutomation("lead_form_error", { tool_name: "automation_suitability_check", reason })
+      });
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
         const emailInput = automationLeadForm.querySelector("[data-lead-email]");
@@ -585,23 +596,11 @@ const schema = {
           return;
         }
 
-        // Match MIN_FILL_MS in api/subscribe.js. Only a new click may send the inquiry.
-        const age = Date.now() - formLoadedAt;
-        if (age < 0 || age > 20 * 60 * 60 * 1000) {
-          formLoadedAt = Date.now();
-          if (automationLeadStatus) automationLeadStatus.textContent = "Vorm aegus. " + waitMessage;
-          return;
-        }
-        if (age < 3000) {
-          if (automationLeadStatus) automationLeadStatus.textContent = waitMessage;
-          return;
-        }
-
-        trackAutomation("lead_form_submit_attempt", { tool_name: "automation_suitability_check" });
-        if (submitButton) submitButton.disabled = true;
-        let succeeded = false;
-
+        if (!timing.begin()) return;
         try {
+          const request = timing.snapshot();
+          if (!request) return;
+          trackAutomation("lead_form_submit_attempt", { tool_name: "automation_suitability_check" });
           const response = await fetch("/api/subscribe", {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -617,20 +616,16 @@ const schema = {
               consentOffers: Boolean(offersInput?.checked),
               source_site: "funnel_automatiseerimine",
               website: honeypot,
-              form_ts: formLoadedAt,
+              form_ts: request.start,
               cf_turnstile_response: String(automationLeadForm.querySelector('[name="cf-turnstile-response"]')?.value || "")
             })
           });
           const payload = await response.json().catch(() => null);
           window.turnstile?.reset(); // token is single-use; fetch a fresh one for any retry
-          if (response.status === 400 && payload?.code === "form_stale") {
-            formLoadedAt = Date.now();
-            if (automationLeadStatus) automationLeadStatus.textContent = "Vorm aegus. " + waitMessage;
-          } else if (response.ok && payload?.ok) {
-            succeeded = true;
+          if (!timing.check(response, payload, request)) return;
+          if (response.ok && payload?.ok) {
             trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
             automationLeadForm.reset();
-            [emailInput, fieldInput, consentInput, offersInput].forEach((el) => { if (el) el.disabled = true; });
             if (automationLeadStatus) automationLeadStatus.textContent = "Aitäh! Vaatame üle ja võtame peagi ühendust.";
           } else if (automationLeadStatus) {
             automationLeadStatus.textContent = payload?.message || "Saatmine ebaõnnestus. Proovi hiljem uuesti või helista +372 5818 0435.";
@@ -638,7 +633,7 @@ const schema = {
         } catch {
           if (automationLeadStatus) automationLeadStatus.textContent = "Saatmine ebaõnnestus. Proovi hiljem uuesti või helista +372 5818 0435.";
         } finally {
-          if (submitButton) submitButton.disabled = succeeded;
+          timing.finish();
         }
       });
     </script>
