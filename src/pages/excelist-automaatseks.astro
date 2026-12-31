@@ -1,4 +1,5 @@
 ---
+import SeoMeta from "../components/SeoMeta.astro";
 import Analytics from "../components/Analytics.astro";
 import { organizationId, organizationNode } from "../data/organization";
 import "../styles/global.css";
@@ -30,13 +31,7 @@ const schema = {
       name="description"
       content="Kui sama infot kopeeritakse e-mailist Excelisse ja edasi teise süsteemi, võib väike automaatika säästa aega ja vähendada vigu."
     />
-    <link rel="canonical" href="https://automatiseerimine.ee/excelist-automaatseks/" />
-    <meta property="og:title" content="Excelist automaatseks, ilma suure IT-projektita" />
-    <meta property="og:description" content="Millal Excel aitab ja millal on aeg teha väike vorm, teavitus või andmevoog?" />
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content="https://automatiseerimine.ee/excelist-automaatseks/" />
-    <meta property="og:image" content="https://automatiseerimine.ee/hero-automatiseerimine.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <SeoMeta url="https://automatiseerimine.ee/excelist-automaatseks/" type="article" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
     <Analytics />
   </head>
