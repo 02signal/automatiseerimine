@@ -290,7 +290,7 @@ const schema = {
                 </label>
                 <label class="consent">
                   <input type="checkbox" required data-lead-consent />
-                  <span>Nõustun, et Ettevõtluskeskus OÜ (02Signal) võtab minuga selle töö teemal ühendust.</span>
+                  <span>Nõustun, et Ettevõtluskeskus OÜ (02Signal) võtab minuga selle töö teemal ühendust. <a href="/privaatsus/" target="_blank" rel="noopener noreferrer">Privaatsus (avaneb uuel vahelehel)</a></span>
                 </label>
                 <label class="consent">
                   <input type="checkbox" data-lead-offers />
@@ -298,6 +298,10 @@ const schema = {
                 </label>
                 <button class="btn btn-primary" type="submit" data-auto-lead-submit>Palun võtke ühendust</button>
                 <p class="lead-status" data-auto-lead-status role="status" aria-live="polite"></p>
+                <div data-check-receipt hidden>
+                  <p><a href="mailto:info@02signal.ai?subject=Automatiseerimine.ee%20-%20kas%20minu%20p%C3%A4ring%20j%C3%B5udis%20kohale%3F" data-track-event="email_click" data-track-label="check_receipt">Küsige e-kirjaga, kas päring jõudis kohale</a></p>
+                  <button type="button" class="btn btn-primary" data-different-inquiry hidden>Mul on uus küsimus</button>
+                </div>
               </form>
             </div>
 
@@ -419,7 +423,7 @@ const schema = {
           <a href="/korduv-too/">Korduv töö</a> ·
           <a href="/excelist-automaatseks/">Excelist automaatseks</a> ·
           <a href="/faq/">FAQ</a> ·
-          <a href="/privaatsus/">Privaatsus</a>
+          <a href="/privaatsus/" target="_blank" rel="noopener noreferrer">Privaatsus (avaneb uuel vahelehel)</a>
         </span>
       </div>
     </footer>
@@ -563,6 +567,8 @@ const schema = {
         ],
         problem: reason => trackAutomation("lead_form_error", { tool_name: "automation_suitability_check", reason })
       });
+      timing?.sync();
+      if (timing?.isReturning()) automationLead?.removeAttribute("hidden");
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
         const emailInput = automationLeadForm.querySelector("[data-lead-email]");
@@ -589,43 +595,35 @@ const schema = {
         }
 
         if (!timing.begin()) return;
+        const request = timing.snapshot();
         try {
-          const request = timing.snapshot();
           if (!request) return;
           trackAutomation("lead_form_submit_attempt", { tool_name: "automation_suitability_check" });
-          const response = await fetch("/api/subscribe", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              // amos-ops#1944: lepingueelne päring → CS saab kohe teate (vajadus + e-post).
-              kind: "b2b_inquiry",
-              email,
-              topic: "automatiseerimine",
-              request_summary: [
-                String(fieldInput?.value || "").trim() && `Korduv töö: ${String(fieldInput?.value || "").trim()}`,
-                (lastQuizOutcome?.outcomes || []).length && `Kontrolli tulemus: ${(lastQuizOutcome?.outcomes || []).join(", ")}`,
-              ].filter(Boolean).join(" · ").slice(0, 600),
-              consentOffers: Boolean(offersInput?.checked),
-              source_site: "funnel_automatiseerimine",
-              website: honeypot,
-              form_ts: request.start,
-              cf_turnstile_response: String(automationLeadForm.querySelector('[name="cf-turnstile-response"]')?.value || "")
-            })
+          const response = await timing.send({
+            // amos-ops#1944: lepingueelne päring → CS saab kohe teate (vajadus + e-post).
+            kind: "b2b_inquiry",
+            email,
+            topic: "automatiseerimine",
+            request_summary: [
+              String(fieldInput?.value || "").trim() && `Korduv töö: ${String(fieldInput?.value || "").trim()}`,
+              (lastQuizOutcome?.outcomes || []).length && `Kontrolli tulemus: ${(lastQuizOutcome?.outcomes || []).join(", ")}`,
+            ].filter(Boolean).join(" · ").slice(0, 600),
+            consentOffers: Boolean(offersInput?.checked),
+            source_site: "funnel_automatiseerimine",
+            website: honeypot,
+            form_ts: request.start,
+            cf_turnstile_response: String(automationLeadForm.querySelector('[name="cf-turnstile-response"]')?.value || "")
           });
           const payload = await response.json().catch(() => null);
-          window.turnstile?.reset(); // token is single-use; fetch a fresh one for any retry
           if (!timing.check(response, payload, request)) return;
-          if (response.ok && payload?.ok) {
-            trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
-            automationLeadForm.reset();
-            if (automationLeadStatus) automationLeadStatus.textContent = "Aitäh! Vaatame üle ja võtame peagi ühendust.";
-          } else if (automationLeadStatus) {
-            automationLeadStatus.textContent = payload?.message || "Saatmine ebaõnnestus. Proovi hiljem uuesti või helista +372 5818 0435.";
-          }
+          trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
+          automationLeadForm.reset();
+          if (automationLeadStatus) automationLeadStatus.textContent = "Aitäh! Vaatame üle ja võtame peagi ühendust.";
         } catch {
-          if (automationLeadStatus) automationLeadStatus.textContent = "Saatmine ebaõnnestus. Proovi hiljem uuesti või helista +372 5818 0435.";
+          if (request) timing.hold(request);
         } finally {
           timing.finish();
+          window.turnstile?.reset();
         }
       });
     </script>

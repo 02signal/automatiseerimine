@@ -508,6 +508,14 @@ section {
   justify-self: start;
 }
 
+.tool-lead [hidden] {
+  display: none;
+}
+
+.tool-lead [data-different-inquiry] {
+  margin-top: 12px;
+}
+
 .lead-status {
   margin: 0;
   font-size: 0.92rem;
