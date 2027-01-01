@@ -1,0 +1,176 @@
+<script is:inline>
+  // Form state is local to this page. Never send answers to analytics or browser storage.
+  window.createInquiryTiming = ({ form, button, status, waitMessage, answers, problem }) => {
+    const minMs = 3000;
+    const maxMs = 24 * 60 * 60 * 1000;
+    let formLoadedAt = Date.now();
+    let serverStart = null;
+    let retryTick = null;
+    let sending = false;
+    const held = new Set();
+    const uncertain = "Saatmist ei saanud kinnitada. Vastused on vormis alles. Ärge saatke sama päringut uuesti. Kui te ühe tööpäeva jooksul vastust ei saa, küsige, kas päring jõudis kohale.";
+    const verify = form.querySelector?.("[data-check-receipt]");
+    const next = form.querySelector?.("[data-different-inquiry]");
+    // Only a boolean on this history entry. Never put form values, identifiers
+    // or a campaign in the URL or in browser storage.
+    const history = window.history;
+    const flag = "automaatikaPending";
+    let returning = history?.state?.[flag] === true;
+    const remember = value => {
+      try {
+        if (!history || Boolean(history.state?.[flag]) === value) return;
+        const state = { ...history.state };
+        if (value) state[flag] = true;
+        else delete state[flag];
+        history.replaceState(state, "");
+      } catch { /* The in-memory hold still works when history is unavailable. */ }
+    };
+    // The form supplies only meaningful fields, never checkboxes or tracking codes.
+    const key = () => JSON.stringify(answers().map(value => String(value ?? "").replace(/\s+/g, "")));
+    // On history restore the calculator's result may be lost even when the
+    // browser restores both customer fields. Never persist those fields.
+    let restored;
+    const restoredHint = "Muutke uue küsimuse jaoks korduva töö kirjeldust. Eelmise küsimuse kohta saate küsida kättesaamise kinnitust.";
+    const currentText = () => {
+      const [email, task] = answers().slice(0, 2).map(value => String(value ?? "").replace(/\s+/g, "").toLowerCase());
+      return email || task ? JSON.stringify([email, task]) : "";
+    };
+    const takeRestored = () => {
+      if (returning && restored === undefined) restored = currentText();
+    };
+    const unchanged = () => !!restored && restored === currentText();
+    form.addEventListener("beforeinput", takeRestored);
+    const elapsed = () => retryTick === null ? Date.now() - formLoadedAt : window.performance.now() - retryTick;
+    const restart = (sample = null) => {
+      formLoadedAt = Date.now();
+      serverStart = sample;
+      retryTick = sample !== null && typeof window.performance?.now === "function" ? window.performance.now() : null;
+    };
+    const explain = text => {
+      if (!status) return;
+      status.textContent = text;
+      const box = status.getBoundingClientRect?.();
+      if (box && (box.top < 0 || box.bottom > window.innerHeight)) {
+        status.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    };
+    const wait = (expired) => {
+      const text = (expired ? "Vorm aegus. " : "") + waitMessage;
+      explain(text);
+      const started = formLoadedAt;
+      window.setTimeout?.(() => {
+        if (formLoadedAt === started && status?.textContent === text && elapsed() >= minMs) {
+          status.textContent = "Võite nüüd päringu saata. Vajutage uuesti saatmisnuppu.";
+        }
+      }, Math.max(0, minMs - elapsed()));
+    };
+    const sync = () => {
+      if (sending || !button) return;
+      button.disabled = returning || unchanged() || held.has(key());
+      if (verify) verify.hidden = !button.disabled;
+      if (next) next.hidden = !returning;
+      if (status && returning) status.textContent = "Eelmise päringu kättesaamine jäi lahtiseks. Kontrollige seda enne sama küsimuse uuesti saatmist.";
+      else if (status && unchanged()) status.textContent = restoredHint;
+      else if (status && button.disabled) status.textContent = uncertain;
+      else if (status?.textContent === uncertain || status?.textContent === restoredHint) status.textContent = "";
+    };
+    next?.addEventListener?.("click", () => {
+      if (!returning || sending) return;
+      takeRestored();
+      returning = false;
+      remember(!!restored);
+      if (status) status.textContent = "Kontrollige uue päringu andmeid enne saatmist.";
+      sync();
+      form.querySelector?.("[data-lead-field]")?.focus?.();
+    });
+    const hold = (request, reason = "receipt_unknown") => {
+      held.add(request.inquiry);
+      remember(true);
+      explain(uncertain);
+      problem(reason);
+      return false;
+    };
+    form.addEventListener("input", sync);
+    form.addEventListener("change", sync);
+    return {
+      sync,
+      isReturning: () => returning,
+      hold,
+      // Record that the page may be left mid-request. A confirmed reply,
+      // including a definitive rejection, clears this in finish().
+      send(body) {
+        remember(true);
+        return fetch("/api/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          ...(typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(25000) } : {}),
+          body: JSON.stringify(body)
+        });
+      },
+      begin() {
+        if (sending || !button || button.disabled) return false;
+        sync();
+        if (button.disabled) return false;
+        const age = elapsed();
+        if (age < 0 || age > 20 * 60 * 60 * 1000) {
+          restart();
+          wait(true);
+          return false;
+        }
+        if (age < minMs) {
+          wait(false);
+          return false;
+        }
+        sending = true;
+        button.disabled = true;
+        return true;
+      },
+      // Take the final snapshot after any asynchronous pre-checks.
+      snapshot() {
+        const inquiry = key();
+        return returning || unchanged() || held.has(inquiry) ? null : { inquiry, start: serverStart ?? formLoadedAt };
+      },
+      check(response, body, request) {
+        const stamp = response.headers?.get?.("x-form-time");
+        const sample = /^[1-9]\d{12}$/.test(stamp || "") ? Number(stamp) : null;
+        if (response.status === 400 && body?.code === "form_stale") {
+          restart(sample);
+          wait(true);
+          problem("stale");
+          return false;
+        }
+        if (response.status === 429) {
+          explain("Korraga tuli liiga palju päringuid. Palun proovige mõne minuti pärast uuesti.");
+          problem("rate_limited");
+          return false;
+        }
+        if (response.status === 400 && typeof body?.message === "string" && body.message.trim()) {
+          explain("Päring jäi saatmata. Kontrollige e-posti aadressi, nõusolekut ja robotikontrolli. Vajadusel kirjutage info@02signal.ai.");
+          problem("invalid");
+          return false;
+        }
+        if (response.status === 503 && body?.message?.startsWith?.("Ühenduse võtmine on hetkel ajutiselt suletud.")) {
+          explain("Veebivorm ei tööta praegu. Päring jäi saatmata. Kirjutage info@02signal.ai või helistage +372 5818 0435.");
+          problem("unavailable");
+          return false;
+        }
+        if (!response.ok || response.status !== 200 || body?.ok !== true) return hold(request);
+        if (sample === null || sample - request.start > maxMs) return hold(request, "time_unknown");
+        if (sample - request.start < minMs) {
+          restart(sample);
+          wait(false);
+          problem("time_retry");
+          return false;
+        }
+        restart(sample);
+        return true;
+      },
+      finish() {
+        sending = false;
+        remember(returning || !!restored || held.size > 0);
+        button.disabled = false;
+        sync();
+      }
+    };
+  };
+</script>

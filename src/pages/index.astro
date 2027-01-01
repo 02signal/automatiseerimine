@@ -1,4 +1,5 @@
 ---
+import InquiryTiming from "../components/InquiryTiming.astro";
 import Analytics from "../components/Analytics.astro";
 import Turnstile from "../components/Turnstile.astro";
 import { organizationId, organizationNode, siteContactChannel } from "../data/organization";
@@ -222,6 +223,7 @@ const schema = {
               <label>
                 <span>Kas seda sama tööd tehakse iga nädal?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Vahel</option>
                   <option value="0">Ei</option>
@@ -230,6 +232,7 @@ const schema = {
               <label>
                 <span>Kas töö algab enamasti samast infost?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Enamasti jah</option>
                   <option value="1">Mõnikord</option>
                   <option value="0">Ei</option>
@@ -238,6 +241,7 @@ const schema = {
               <label>
                 <span>Kas inimene saab tulemuse enne kasutamist üle vaadata?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Vahel</option>
                   <option value="0">Ei</option>
@@ -246,6 +250,7 @@ const schema = {
               <label>
                 <span>Kui midagi läheb valesti, kas kahju on väike?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Keskmine</option>
                   <option value="0">Ei</option>
@@ -254,6 +259,7 @@ const schema = {
               <label>
                 <span>Kas üks inimene oskab öelda, milline tulemus on õige?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Võib-olla</option>
                   <option value="0">Ei</option>
@@ -263,27 +269,28 @@ const schema = {
             <div class="money-fields" aria-label="Ligikaudne rahaline võit">
               <label>
                 <span>Mitu korda nädalas?</span>
-                <input type="number" min="1" max="500" value="10" data-auto-number="weeklyCount" />
+                <input type="number" min="1" max="500" placeholder="Näiteks 10" data-auto-number="weeklyCount" />
               </label>
               <label>
                 <span>Mitu minutit üks kord?</span>
-                <input type="number" min="1" max="480" value="12" data-auto-number="minutesPerTask" />
+                <input type="number" min="1" max="480" placeholder="Näiteks 12" data-auto-number="minutesPerTask" />
               </label>
               <label>
                 <span>Töötunni hind eurodes</span>
-                <input type="number" min="5" max="120" value="20" data-auto-number="hourlyCost" />
+                <input type="number" min="5" max="120" placeholder="Näiteks 20" data-auto-number="hourlyCost" />
               </label>
             </div>
             <button class="btn btn-primary" type="button" data-auto-calculate>Näita, kas tasub ära</button>
-            <div class="tool-result" data-auto-result>
+            <div class="tool-result" data-auto-result role="status" aria-live="polite">
               <span class="tag">Näidis</span>
-              <h3>Umbes 180 € kuus</h3>
+              <h3>10 korda nädalas, 12 minutit korraga</h3>
+              <p>Kui tund maksab 20 €, siis kuus kulub ligikaudu 173,20 €.</p>
               <p>Kui töö kordub iga nädal ja inimene saab tulemuse üle vaadata, võib väike lahendus end mõne kuuga ära tasuda.</p>
             </div>
 
-            <div class="tool-lead" data-auto-lead hidden>
+            <div class="tool-lead" data-auto-lead>
               <h3>Kas vaatame selle töö koos üle?</h3>
-              <p>Jätke oma e-post ja lühike kirjeldus. Inimene vaatab teie vastuse üle ja võtab ühendust.</p>
+              <p>Jätke oma e-post ja lühike kirjeldus. Küsimuse saate saata ka arvutuseta. Kui soovite lisada hinnangu, täitke kõik väljad ja vajutage „Näita, kas tasub ära“.</p>
               <form data-auto-lead-form novalidate>
                 <input type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px" aria-hidden="true" data-lead-website />
                 <Turnstile />
@@ -297,7 +304,7 @@ const schema = {
                 </label>
                 <label class="consent">
                   <input type="checkbox" required data-lead-consent />
-                  <span>Nõustun, et Ettevõtluskeskus OÜ (02Signal) võtab minuga selle töö teemal ühendust.</span>
+                  <span>Nõustun, et Ettevõtluskeskus OÜ (02Signal) võtab minuga selle töö teemal ühendust. <a href="/privaatsus/" target="_blank" rel="noopener noreferrer">Privaatsus (avaneb uuel vahelehel)</a></span>
                 </label>
                 <label class="consent">
                   <input type="checkbox" data-lead-offers />
@@ -305,6 +312,10 @@ const schema = {
                 </label>
                 <button class="btn btn-primary" type="submit" data-auto-lead-submit>Palun võtke ühendust</button>
                 <p class="lead-status" data-auto-lead-status role="status" aria-live="polite"></p>
+                <div data-check-receipt hidden>
+                  <p><a href="mailto:info@02signal.ai?subject=Automatiseerimine.ee%20-%20kas%20minu%20p%C3%A4ring%20j%C3%B5udis%20kohale%3F" data-track-event="email_click" data-track-label="check_receipt">Küsige e-kirjaga, kas päring jõudis kohale</a></p>
+                  <button type="button" class="btn btn-primary" data-different-inquiry hidden>Mul on uus küsimus</button>
+                </div>
               </form>
             </div>
 
@@ -426,16 +437,16 @@ const schema = {
           <a href="/korduv-too/">Korduv töö</a> ·
           <a href="/excelist-automaatseks/">Excelist automaatseks</a> ·
           <a href="/faq/">FAQ</a> ·
-          <a href="/privaatsus/">Privaatsus</a>
+          <a href="/privaatsus/" target="_blank" rel="noopener noreferrer">Privaatsus (avaneb uuel vahelehel)</a>
         </span>
       </div>
     </footer>
 
+    <InquiryTiming />
     <script is:inline>
       const automationTool = document.querySelector("[data-automation-tool]");
       const automationResult = document.querySelector("[data-auto-result]");
       const automationButton = document.querySelector("[data-auto-calculate]");
-      const automationLead = document.querySelector("[data-auto-lead]");
       const automationLeadForm = document.querySelector("[data-auto-lead-form]");
       const automationLeadStatus = document.querySelector("[data-auto-lead-status]");
       let automationToolStarted = false;
@@ -455,8 +466,7 @@ const schema = {
 
       const numberValue = (name) => {
         const input = document.querySelector(`[data-auto-number="${name}"]`);
-        const value = Number(input?.value || 0);
-        return Number.isFinite(value) ? value : 0;
+        return input?.value && input.validity.valid ? input.valueAsNumber : null;
       };
 
       const resultByScore = (score, monthlyCost) => {
@@ -483,32 +493,52 @@ const schema = {
         };
       };
 
-      automationTool?.addEventListener("change", () => {
+      // Only a completed calculation belongs to the current answers. The
+      // inquiry itself stays available when someone skips or edits the quiz.
+      const edited = event => {
+        if (!event.target?.matches?.("[data-auto-question], [data-auto-number]")) return;
+        lastQuizOutcome = null;
+        timing?.sync();
+        if (automationResult) automationResult.textContent = "Hinnangu lisamiseks vajutage „Näita, kas tasub ära“. Praegu saadate ainult küsimuse.";
         if (automationToolStarted) return;
         automationToolStarted = true;
         trackAutomation("tool_start", {
           tool_name: "automation_suitability_check"
         });
-      });
+      };
+      automationTool?.addEventListener("input", edited);
+      automationTool?.addEventListener("change", edited);
 
       automationButton?.addEventListener("click", () => {
         const questions = Array.from(document.querySelectorAll("[data-auto-question]"));
-        const score = questions.reduce((sum, input) => sum + Number(input.value || 0), 0);
-        const weeklyCount = Math.max(1, numberValue("weeklyCount"));
-        const minutesPerTask = Math.max(1, numberValue("minutesPerTask"));
-        const hourlyCost = Math.max(1, numberValue("hourlyCost"));
-        const monthlyHours = Math.round((weeklyCount * minutesPerTask * 4.33) / 60);
-        const monthlyCost = Math.round(monthlyHours * hourlyCost);
-        const lowPaybackMonths = monthlyCost > 0 ? Math.max(1, Math.ceil(900 / monthlyCost)) : 0;
-        const highPaybackMonths = monthlyCost > 0 ? Math.max(1, Math.ceil(1900 / monthlyCost)) : 0;
+        const weeklyCount = numberValue("weeklyCount");
+        const minutesPerTask = numberValue("minutesPerTask");
+        const hourlyCost = numberValue("hourlyCost");
+        if (questions.length !== 5 || questions.some(item => item.value === "") ||
+            ![weeklyCount, minutesPerTask, hourlyCost].every(Number.isFinite)) {
+          lastQuizOutcome = null;
+          timing?.sync();
+          if (automationResult) automationResult.textContent = "Vastake viiele küsimusele ja sisestage kolm arvu. Küsimuse saate saata ka hinnanguta.";
+          const invalid = Array.from(automationTool.querySelectorAll("[data-auto-question], [data-auto-number]"))
+            .find(item => !item.value || !item.validity.valid);
+          invalid?.focus();
+          invalid?.reportValidity();
+          return;
+        }
+        const score = questions.reduce((sum, item) => sum + Number(item.value), 0);
+        const rawHours = weeklyCount * minutesPerTask * 4.33 / 60;
+        const monthlyHours = Math.round(rawHours * 100) / 100;
+        const monthlyCost = Math.round(rawHours * hourlyCost * 100) / 100;
+        const lowPaybackMonths = Math.max(1, Math.ceil(900 / monthlyCost));
+        const highPaybackMonths = Math.max(1, Math.ceil(1900 / monthlyCost));
         const result = resultByScore(score, monthlyCost);
 
         if (automationResult) {
           automationResult.innerHTML = `
             <span class="tag">Tulemus: ${score}/10</span>
             <h3>${result.title}</h3>
-            <p>Ligikaudne ajakulu on ${monthlyHours} tundi kuus. Rahas on see umbes ${monthlyCost.toLocaleString("et-EE")} € kuus.</p>
-            <p>${result.text} Väikese töö hinnaraam on tihti umbes 900-1900 € + KM. Sellise arvestusega oleks tasuvuse aeg ligikaudu ${lowPaybackMonths}-${highPaybackMonths} kuud.</p>
+            <p>Ligikaudne ajakulu on ${monthlyHours.toLocaleString("et-EE")} tundi kuus. Rahas on see umbes ${monthlyCost.toLocaleString("et-EE")} € kuus.</p>
+            <p>${result.text} Väikese töö hinnaraam on tihti umbes 900-1900 € + KM. Kui kogu ajakulu kaoks ja muid kulusid ei lisanduks, kataks sääst selle summa ligikaudu ajaga ${lowPaybackMonths}-${highPaybackMonths} kuud.</p>
           `;
         }
 
@@ -516,10 +546,6 @@ const schema = {
           tool_name: "automation_suitability_check",
           result_score: score,
           result_tier: result.tier,
-          monthly_hours: monthlyHours,
-          monthly_cost: monthlyCost,
-          payback_months_low: lowPaybackMonths,
-          payback_months_high: highPaybackMonths
         });
 
         if (result.tier === "sobib" || monthlyCost >= 300) {
@@ -527,9 +553,6 @@ const schema = {
             tool_name: "automation_suitability_check",
             result_score: score,
             result_tier: result.tier,
-            monthly_cost: monthlyCost,
-            payback_months_low: lowPaybackMonths,
-            payback_months_high: highPaybackMonths
           });
         }
 
@@ -545,9 +568,7 @@ const schema = {
           ]
         };
 
-        // The moment of highest intent: right after the visitor has just been
-        // told whether their repeated work is worth automating.
-        automationLead?.removeAttribute("hidden");
+        timing?.sync();
       });
 
       automationLeadForm?.addEventListener("focusin", () => {
@@ -556,9 +577,19 @@ const schema = {
         trackAutomation("lead_form_start", { tool_name: "automation_suitability_check" });
       });
 
-      // Page load time, sent to the server as a timing trap (see api/subscribe.js).
-      let formLoadedAt = Date.now();
+      const waitMessage = "Päring on veel saatmata. Andmed on alles. Oodake kolm sekundit ja vajutage uuesti „Palun võtke ühendust“.";
 
+      const timing = automationLeadForm && window.createInquiryTiming({
+        form: automationLeadForm, button: automationLeadForm.querySelector("[data-auto-lead-submit]"),
+        status: automationLeadStatus, waitMessage,
+        answers: () => [
+          automationLeadForm.querySelector("[data-lead-email]")?.value.toLowerCase(),
+          automationLeadForm.querySelector("[data-lead-field]")?.value,
+          ...(lastQuizOutcome?.outcomes || [])
+        ],
+        problem: reason => trackAutomation("lead_form_error", { tool_name: "automation_suitability_check", reason })
+      });
+      timing?.sync();
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
         const emailInput = automationLeadForm.querySelector("[data-lead-email]");
@@ -566,6 +597,7 @@ const schema = {
         const consentInput = automationLeadForm.querySelector("[data-lead-consent]");
         const offersInput = automationLeadForm.querySelector("[data-lead-offers]");
         const submitButton = automationLeadForm.querySelector("[data-auto-lead-submit]");
+        if (submitButton?.disabled) return;
         const honeypot = String(automationLeadForm.querySelector("[data-lead-website]")?.value || "");
         const email = String(emailInput?.value || "").trim();
         const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -583,60 +615,36 @@ const schema = {
           return;
         }
 
-        // Server drops anything sent < 3 s or > 24 h after load. No client-side wait on purpose:
-        // the form only appears after the quiz, and waiting here would let a scripted browser
-        // pass the timing trap. A page left open for days asks for a reload.
-        if (Date.now() - formLoadedAt > 20 * 60 * 60 * 1000) {
-          if (automationLeadStatus) automationLeadStatus.textContent = "Vorm oli liiga kaua lahti. Vajutage uuesti „Saada“, teie andmed on alles.";
-          // Typed data stays. 4 s back, so an immediate second press is not taken for a robot (< 3 s).
-          formLoadedAt = Date.now() - 4000;
-          return;
-        }
-
-        trackAutomation("lead_form_submit_attempt", { tool_name: "automation_suitability_check" });
-        if (submitButton) submitButton.disabled = true;
-        let succeeded = false;
-
+        if (!timing.begin()) return;
+        const request = timing.snapshot();
         try {
-          const response = await fetch("/api/subscribe", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              // amos-ops#1944: lepingueelne päring → CS saab kohe teate (vajadus + e-post).
-              kind: "b2b_inquiry",
-              email,
-              topic: "automatiseerimine",
-              request_summary: [
-                String(fieldInput?.value || "").trim() && `Korduv töö: ${String(fieldInput?.value || "").trim()}`,
-                (lastQuizOutcome?.outcomes || []).length && `Kontrolli tulemus: ${(lastQuizOutcome?.outcomes || []).join(", ")}`,
-              ].filter(Boolean).join(" · ").slice(0, 600),
-              consentOffers: Boolean(offersInput?.checked),
-              source_site: "funnel_automatiseerimine",
-              website: honeypot,
-              form_ts: formLoadedAt,
-              cf_turnstile_response: String(automationLeadForm.querySelector('[name="cf-turnstile-response"]')?.value || "")
-            })
+          if (!request) return;
+          trackAutomation("lead_form_submit_attempt", { tool_name: "automation_suitability_check" });
+          const response = await timing.send({
+            // amos-ops#1944: lepingueelne päring → CS saab kohe teate (vajadus + e-post).
+            kind: "b2b_inquiry",
+            email,
+            topic: "automatiseerimine",
+            request_summary: [
+              String(fieldInput?.value || "").trim() && `Korduv töö: ${String(fieldInput?.value || "").trim()}`,
+              (lastQuizOutcome?.outcomes || []).length && `Kontrolli tulemus: ${(lastQuizOutcome?.outcomes || []).join(", ")}`,
+            ].filter(Boolean).join(" · ").slice(0, 600),
+            consentOffers: Boolean(offersInput?.checked),
+            source_site: "funnel_automatiseerimine",
+            website: honeypot,
+            form_ts: request.start,
+            cf_turnstile_response: String(automationLeadForm.querySelector('[name="cf-turnstile-response"]')?.value || "")
           });
           const payload = await response.json().catch(() => null);
-          window.turnstile?.reset(); // token is single-use; fetch a fresh one for any retry
-          if (response.status === 400 && payload?.code === "form_stale") {
-            // Form was open over 24 h: show the server text, keep the typed data, fresh timestamp.
-            if (automationLeadStatus) automationLeadStatus.textContent = payload.message || "Vorm oli liiga kaua lahti. Vajutage uuesti „Saada“, teie andmed on alles.";
-            // Typed data stays. 4 s back, so an immediate second press is not taken for a robot (< 3 s).
-            formLoadedAt = Date.now() - 4000;
-          } else if (response.ok && payload?.ok) {
-            succeeded = true;
-            trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
-            automationLeadForm.reset();
-            [emailInput, fieldInput, consentInput, offersInput].forEach((el) => { if (el) el.disabled = true; });
-            if (automationLeadStatus) automationLeadStatus.textContent = "Aitäh! Vaatame üle ja võtame peagi ühendust.";
-          } else if (automationLeadStatus) {
-            automationLeadStatus.textContent = payload?.message || "Saatmine ebaõnnestus. Proovi hiljem uuesti või helista +372 5818 0435.";
-          }
+          if (!timing.check(response, payload, request)) return;
+          trackAutomation("lead_form_submit", { tool_name: "automation_suitability_check" });
+          automationLeadForm.reset();
+          if (automationLeadStatus) automationLeadStatus.textContent = "Aitäh! Vaatame üle ja võtame peagi ühendust.";
         } catch {
-          if (automationLeadStatus) automationLeadStatus.textContent = "Saatmine ebaõnnestus. Proovi hiljem uuesti või helista +372 5818 0435.";
+          if (request) timing.hold(request);
         } finally {
-          if (submitButton) submitButton.disabled = succeeded;
+          timing.finish();
+          window.turnstile?.reset();
         }
       });
     </script>
