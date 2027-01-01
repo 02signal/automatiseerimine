@@ -1,4 +1,5 @@
 ---
+import SeoMeta from "../components/SeoMeta.astro";
 import Analytics from "../components/Analytics.astro";
 import { organizationId, organizationNode } from "../data/organization";
 import "../styles/global.css";
@@ -30,13 +31,7 @@ const schema = {
       name="description"
       content="Korduva töö automatiseerimine sobib siis, kui sama tegevus võtab iga nädal aega, info on olemas ja inimene saab tulemuse üle vaadata."
     />
-    <link rel="canonical" href="https://automatiseerimine.ee/korduv-too/" />
-    <meta property="og:title" content="Millist korduvat tööd tasub automatiseerida?" />
-    <meta property="og:description" content="Praktiline seletus 65+ omanikule: kuidas aru saada, kas tüütu töö sobib esimeseks automaatikaks." />
-    <meta property="og:type" content="article" />
-    <meta property="og:url" content="https://automatiseerimine.ee/korduv-too/" />
-    <meta property="og:image" content="https://automatiseerimine.ee/hero-automatiseerimine.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <SeoMeta url="https://automatiseerimine.ee/korduv-too/" type="article" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
     <Analytics />
   </head>

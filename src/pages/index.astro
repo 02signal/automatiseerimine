@@ -1,4 +1,5 @@
 ---
+import SeoMeta from "../components/SeoMeta.astro";
 import InquiryTiming from "../components/InquiryTiming.astro";
 import Analytics from "../components/Analytics.astro";
 import Turnstile from "../components/Turnstile.astro";
@@ -109,16 +110,7 @@ const schema = {
       name="description"
       content="Korduv käsitöö väikeettevõttes: 10-minutiline tasuta kiirkontroll, nõustamine 490 € + KM ja automatiseerimise algus alates 1 900 € + KM."
     />
-    <link rel="canonical" href="https://automatiseerimine.ee/" />
-    <meta property="og:title" content="Automatiseerimine.ee | Vähem käsitööd väikeettevõttes" />
-    <meta
-      property="og:description"
-      content="Näidake meile ühte tüütut korduvat tööd. Ütleme maakeeli, kas seda saab lihtsamaks teha ja mis see võiks maksta."
-    />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://automatiseerimine.ee/" />
-    <meta property="og:image" content="https://automatiseerimine.ee/hero-automatiseerimine.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <SeoMeta url="https://automatiseerimine.ee/" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
     <Analytics />
   </head>

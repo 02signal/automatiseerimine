@@ -1,4 +1,5 @@
 ---
+import SeoMeta from "../components/SeoMeta.astro";
 import Analytics from "../components/Analytics.astro";
 import "../styles/global.css";
 
@@ -50,13 +51,7 @@ const schema = {
       name="description"
       content="Lihtsad vastused ettevõtte omanikule: millal automatiseerida, kas AI võib vastata, mida teha Exceliga ja kui palju esimene samm maksab."
     />
-    <link rel="canonical" href="https://automatiseerimine.ee/faq/" />
-    <meta property="og:title" content="Automatiseerimise küsimused lihtsas keeles" />
-    <meta property="og:description" content="FAQ Eesti väikeettevõtte omanikule, kes tahab vähendada korduvat käsitööd." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://automatiseerimine.ee/faq/" />
-    <meta property="og:image" content="https://automatiseerimine.ee/hero-automatiseerimine.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <SeoMeta url="https://automatiseerimine.ee/faq/" />
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
     <Analytics />
   </head>
