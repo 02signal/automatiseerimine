@@ -27,6 +27,19 @@
     };
     // The form supplies only meaningful fields, never checkboxes or tracking codes.
     const key = () => JSON.stringify(answers().map(value => String(value ?? "").replace(/\s+/g, "")));
+    // On history restore the calculator's result may be lost even when the
+    // browser restores both customer fields. Never persist those fields.
+    let restored;
+    const restoredHint = "Muutke uue küsimuse jaoks korduva töö kirjeldust. Eelmise küsimuse kohta saate küsida kättesaamise kinnitust.";
+    const currentText = () => {
+      const [email, task] = answers().slice(0, 2).map(value => String(value ?? "").replace(/\s+/g, "").toLowerCase());
+      return email || task ? JSON.stringify([email, task]) : "";
+    };
+    const takeRestored = () => {
+      if (returning && restored === undefined) restored = currentText();
+    };
+    const unchanged = () => !!restored && restored === currentText();
+    form.addEventListener("beforeinput", takeRestored);
     const elapsed = () => retryTick === null ? Date.now() - formLoadedAt : window.performance.now() - retryTick;
     const restart = (sample = null) => {
       formLoadedAt = Date.now();
@@ -53,19 +66,22 @@
     };
     const sync = () => {
       if (sending || !button) return;
-      button.disabled = returning || held.has(key());
+      button.disabled = returning || unchanged() || held.has(key());
       if (verify) verify.hidden = !button.disabled;
       if (next) next.hidden = !returning;
       if (status && returning) status.textContent = "Eelmise päringu kättesaamine jäi lahtiseks. Kontrollige seda enne sama küsimuse uuesti saatmist.";
+      else if (status && unchanged()) status.textContent = restoredHint;
       else if (status && button.disabled) status.textContent = uncertain;
-      else if (status?.textContent === uncertain) status.textContent = "";
+      else if (status?.textContent === uncertain || status?.textContent === restoredHint) status.textContent = "";
     };
     next?.addEventListener?.("click", () => {
       if (!returning || sending) return;
+      takeRestored();
       returning = false;
-      remember(false);
+      remember(!!restored);
       if (status) status.textContent = "Kontrollige uue päringu andmeid enne saatmist.";
       sync();
+      form.querySelector?.("[data-lead-field]")?.focus?.();
     });
     const hold = (request, reason = "receipt_unknown") => {
       held.add(request.inquiry);
@@ -112,7 +128,7 @@
       // Take the final snapshot after any asynchronous pre-checks.
       snapshot() {
         const inquiry = key();
-        return held.has(inquiry) ? null : { inquiry, start: serverStart ?? formLoadedAt };
+        return returning || unchanged() || held.has(inquiry) ? null : { inquiry, start: serverStart ?? formLoadedAt };
       },
       check(response, body, request) {
         const stamp = response.headers?.get?.("x-form-time");
@@ -151,7 +167,7 @@
       },
       finish() {
         sending = false;
-        remember(returning || held.size > 0);
+        remember(returning || !!restored || held.size > 0);
         button.disabled = false;
         sync();
       }

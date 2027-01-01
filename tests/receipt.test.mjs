@@ -51,8 +51,8 @@ function view(firstReply, initial = { unrelated: 1 }) {
   } };
   runInNewContext(program, { document, Date: { now: () => now }, fetch, window });
   const press = async () => { now += 5000; await handlers.submit({ preventDefault() {} }); };
-  const modify = value => { fields['[data-lead-field]'].value = value; handlers.input(); };
-  return { button, verify, next, history, status, posts, press, modify, window,
+  const modify = value => { handlers.beforeinput(); fields['[data-lead-field]'].value = value; handlers.input(); };
+  return { button, verify, next, history, status, posts, press, modify, window, fields,
     get successes() { return events.filter(e => e.name === 'lead_form_submit').length; },
     get cleared() { return cleared; },
     checkPrivacy() { assert.doesNotMatch(JSON.stringify({ events, historyUpdates, history }), /PRIVATE|example\.invalid|mailto:|1796000/i); }
@@ -113,8 +113,39 @@ test('returning from a link requires an explicit new question before enabling th
   assert.equal(ui.posts.length, 0);
   await ui.press();
   assert.equal(ui.successes, 1);
-  assert.equal(ui.history.state.automaatikaPending, undefined);
+  assert.equal(ui.history.state.automaatikaPending, true);
   assert.equal(ui.history.state.unrelated, 1);
+  ui.checkPrivacy();
+});
+
+test('new-question button alone does not release a restored request', async () => {
+  const ui = view([200, { ok: true }], { automaatikaPending: true });
+  ui.next.press();
+  assert.ok(ui.button.disabled && !ui.verify.hidden && ui.next.hidden);
+  assert.match(ui.status.textContent, /Muutke.*kirjeldust/);
+  await ui.press();
+  ui.modify(' Pr i VAte ');
+  await ui.press();
+  assert.equal(ui.posts.length, 0);
+  ui.modify('OTHER');
+  await ui.press();
+  assert.equal(ui.successes, 1);
+  ui.modify('PRIVATE');
+  await ui.press();
+  assert.equal(ui.posts.length, 1);
+  ui.checkPrivacy();
+});
+
+test('returning to blank fields permits a new request', async () => {
+  const ui = view([200, { ok: true }], { automaatikaPending: true });
+  ui.fields['[data-lead-field]'].value = '';
+  ui.fields['[data-lead-email]'].value = '';
+  ui.next.press();
+  assert.ok(!ui.button.disabled && ui.verify.hidden);
+  assert.equal(ui.history.state.automaatikaPending, undefined);
+  ui.fields['[data-lead-email]'].value = 'private@example.invalid';
+  await ui.press();
+  assert.equal(ui.successes, 1);
   ui.checkPrivacy();
 });
 
