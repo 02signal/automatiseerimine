@@ -401,6 +401,28 @@ section {
   color: var(--ink);
 }
 
+@media (max-width: 960px) {
+  .tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.savings {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.savings summary {
+  padding-block: 12px;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.savings label {
+  align-content: space-between;
+  min-width: 0;
+}
+
 .tool-card > .btn {
   margin-top: 18px;
 }
@@ -593,6 +615,23 @@ section {
 }
 
 @media (max-width: 820px) {
+  /* Leave room for the calculation and its result on small screens. */
+  .topbar.on-calculator-page {
+    position: static;
+  }
+
+  .on-calculator-page .navlinks {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+
+  .on-calculator-page .navlinks a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
   .nav {
     align-items: flex-start;
     flex-direction: column;
