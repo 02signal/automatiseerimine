@@ -215,6 +215,7 @@ const schema = {
               <label>
                 <span>Kas seda sama tööd tehakse iga nädal?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Vahel</option>
                   <option value="0">Ei</option>
@@ -223,6 +224,7 @@ const schema = {
               <label>
                 <span>Kas töö algab enamasti samast infost?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Enamasti jah</option>
                   <option value="1">Mõnikord</option>
                   <option value="0">Ei</option>
@@ -231,6 +233,7 @@ const schema = {
               <label>
                 <span>Kas inimene saab tulemuse enne kasutamist üle vaadata?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Vahel</option>
                   <option value="0">Ei</option>
@@ -239,6 +242,7 @@ const schema = {
               <label>
                 <span>Kui midagi läheb valesti, kas kahju on väike?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Keskmine</option>
                   <option value="0">Ei</option>
@@ -247,6 +251,7 @@ const schema = {
               <label>
                 <span>Kas üks inimene oskab öelda, milline tulemus on õige?</span>
                 <select data-auto-question>
+                  <option value="">Valige vastus</option>
                   <option value="2">Jah</option>
                   <option value="1">Võib-olla</option>
                   <option value="0">Ei</option>
@@ -256,27 +261,28 @@ const schema = {
             <div class="money-fields" aria-label="Ligikaudne rahaline võit">
               <label>
                 <span>Mitu korda nädalas?</span>
-                <input type="number" min="1" max="500" value="10" data-auto-number="weeklyCount" />
+                <input type="number" min="1" max="500" placeholder="Näiteks 10" data-auto-number="weeklyCount" />
               </label>
               <label>
                 <span>Mitu minutit üks kord?</span>
-                <input type="number" min="1" max="480" value="12" data-auto-number="minutesPerTask" />
+                <input type="number" min="1" max="480" placeholder="Näiteks 12" data-auto-number="minutesPerTask" />
               </label>
               <label>
                 <span>Töötunni hind eurodes</span>
-                <input type="number" min="5" max="120" value="20" data-auto-number="hourlyCost" />
+                <input type="number" min="5" max="120" placeholder="Näiteks 20" data-auto-number="hourlyCost" />
               </label>
             </div>
             <button class="btn btn-primary" type="button" data-auto-calculate>Näita, kas tasub ära</button>
-            <div class="tool-result" data-auto-result>
+            <div class="tool-result" data-auto-result role="status" aria-live="polite">
               <span class="tag">Näidis</span>
-              <h3>Umbes 180 € kuus</h3>
+              <h3>10 korda nädalas, 12 minutit korraga</h3>
+              <p>Kui tund maksab 20 €, siis kuus kulub ligikaudu 173,20 €.</p>
               <p>Kui töö kordub iga nädal ja inimene saab tulemuse üle vaadata, võib väike lahendus end mõne kuuga ära tasuda.</p>
             </div>
 
-            <div class="tool-lead" data-auto-lead hidden>
+            <div class="tool-lead" data-auto-lead>
               <h3>Kas vaatame selle töö koos üle?</h3>
-              <p>Jätke oma e-post ja lühike kirjeldus. Inimene vaatab teie vastuse üle ja võtab ühendust.</p>
+              <p>Jätke oma e-post ja lühike kirjeldus. Küsimuse saate saata ka arvutuseta. Kui soovite lisada hinnangu, täitke kõik väljad ja vajutage „Näita, kas tasub ära“.</p>
               <form data-auto-lead-form novalidate>
                 <input type="text" name="website" autocomplete="off" tabindex="-1" style="position:absolute;left:-9999px" aria-hidden="true" data-lead-website />
                 <Turnstile />
@@ -433,7 +439,6 @@ const schema = {
       const automationTool = document.querySelector("[data-automation-tool]");
       const automationResult = document.querySelector("[data-auto-result]");
       const automationButton = document.querySelector("[data-auto-calculate]");
-      const automationLead = document.querySelector("[data-auto-lead]");
       const automationLeadForm = document.querySelector("[data-auto-lead-form]");
       const automationLeadStatus = document.querySelector("[data-auto-lead-status]");
       let automationToolStarted = false;
@@ -453,8 +458,7 @@ const schema = {
 
       const numberValue = (name) => {
         const input = document.querySelector(`[data-auto-number="${name}"]`);
-        const value = Number(input?.value || 0);
-        return Number.isFinite(value) ? value : 0;
+        return input?.value && input.validity.valid ? input.valueAsNumber : null;
       };
 
       const resultByScore = (score, monthlyCost) => {
@@ -481,32 +485,52 @@ const schema = {
         };
       };
 
-      automationTool?.addEventListener("change", () => {
+      // Only a completed calculation belongs to the current answers. The
+      // inquiry itself stays available when someone skips or edits the quiz.
+      const edited = event => {
+        if (!event.target?.matches?.("[data-auto-question], [data-auto-number]")) return;
+        lastQuizOutcome = null;
+        timing?.sync();
+        if (automationResult) automationResult.textContent = "Hinnangu lisamiseks vajutage „Näita, kas tasub ära“. Praegu saadate ainult küsimuse.";
         if (automationToolStarted) return;
         automationToolStarted = true;
         trackAutomation("tool_start", {
           tool_name: "automation_suitability_check"
         });
-      });
+      };
+      automationTool?.addEventListener("input", edited);
+      automationTool?.addEventListener("change", edited);
 
       automationButton?.addEventListener("click", () => {
         const questions = Array.from(document.querySelectorAll("[data-auto-question]"));
-        const score = questions.reduce((sum, input) => sum + Number(input.value || 0), 0);
-        const weeklyCount = Math.max(1, numberValue("weeklyCount"));
-        const minutesPerTask = Math.max(1, numberValue("minutesPerTask"));
-        const hourlyCost = Math.max(1, numberValue("hourlyCost"));
-        const monthlyHours = Math.round((weeklyCount * minutesPerTask * 4.33) / 60);
-        const monthlyCost = Math.round(monthlyHours * hourlyCost);
-        const lowPaybackMonths = monthlyCost > 0 ? Math.max(1, Math.ceil(900 / monthlyCost)) : 0;
-        const highPaybackMonths = monthlyCost > 0 ? Math.max(1, Math.ceil(1900 / monthlyCost)) : 0;
+        const weeklyCount = numberValue("weeklyCount");
+        const minutesPerTask = numberValue("minutesPerTask");
+        const hourlyCost = numberValue("hourlyCost");
+        if (questions.length !== 5 || questions.some(item => item.value === "") ||
+            ![weeklyCount, minutesPerTask, hourlyCost].every(Number.isFinite)) {
+          lastQuizOutcome = null;
+          timing?.sync();
+          if (automationResult) automationResult.textContent = "Vastake viiele küsimusele ja sisestage kolm arvu. Küsimuse saate saata ka hinnanguta.";
+          const invalid = Array.from(automationTool.querySelectorAll("[data-auto-question], [data-auto-number]"))
+            .find(item => !item.value || !item.validity.valid);
+          invalid?.focus();
+          invalid?.reportValidity();
+          return;
+        }
+        const score = questions.reduce((sum, item) => sum + Number(item.value), 0);
+        const rawHours = weeklyCount * minutesPerTask * 4.33 / 60;
+        const monthlyHours = Math.round(rawHours * 100) / 100;
+        const monthlyCost = Math.round(rawHours * hourlyCost * 100) / 100;
+        const lowPaybackMonths = Math.max(1, Math.ceil(900 / monthlyCost));
+        const highPaybackMonths = Math.max(1, Math.ceil(1900 / monthlyCost));
         const result = resultByScore(score, monthlyCost);
 
         if (automationResult) {
           automationResult.innerHTML = `
             <span class="tag">Tulemus: ${score}/10</span>
             <h3>${result.title}</h3>
-            <p>Ligikaudne ajakulu on ${monthlyHours} tundi kuus. Rahas on see umbes ${monthlyCost.toLocaleString("et-EE")} € kuus.</p>
-            <p>${result.text} Väikese töö hinnaraam on tihti umbes 900-1900 € + KM. Sellise arvestusega oleks tasuvuse aeg ligikaudu ${lowPaybackMonths}-${highPaybackMonths} kuud.</p>
+            <p>Ligikaudne ajakulu on ${monthlyHours.toLocaleString("et-EE")} tundi kuus. Rahas on see umbes ${monthlyCost.toLocaleString("et-EE")} € kuus.</p>
+            <p>${result.text} Väikese töö hinnaraam on tihti umbes 900-1900 € + KM. Kui kogu ajakulu kaoks ja muid kulusid ei lisanduks, kataks sääst selle summa ligikaudu ajaga ${lowPaybackMonths}-${highPaybackMonths} kuud.</p>
           `;
         }
 
@@ -514,10 +538,6 @@ const schema = {
           tool_name: "automation_suitability_check",
           result_score: score,
           result_tier: result.tier,
-          monthly_hours: monthlyHours,
-          monthly_cost: monthlyCost,
-          payback_months_low: lowPaybackMonths,
-          payback_months_high: highPaybackMonths
         });
 
         if (result.tier === "sobib" || monthlyCost >= 300) {
@@ -525,9 +545,6 @@ const schema = {
             tool_name: "automation_suitability_check",
             result_score: score,
             result_tier: result.tier,
-            monthly_cost: monthlyCost,
-            payback_months_low: lowPaybackMonths,
-            payback_months_high: highPaybackMonths
           });
         }
 
@@ -543,9 +560,6 @@ const schema = {
           ]
         };
 
-        // The moment of highest intent: right after the visitor has just been
-        // told whether their repeated work is worth automating.
-        automationLead?.removeAttribute("hidden");
         timing?.sync();
       });
 
@@ -568,7 +582,6 @@ const schema = {
         problem: reason => trackAutomation("lead_form_error", { tool_name: "automation_suitability_check", reason })
       });
       timing?.sync();
-      if (timing?.isReturning()) automationLead?.removeAttribute("hidden");
       automationLeadForm?.addEventListener("submit", async (event) => {
         event.preventDefault();
         const emailInput = automationLeadForm.querySelector("[data-lead-email]");
